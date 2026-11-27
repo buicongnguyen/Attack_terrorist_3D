@@ -124,8 +124,10 @@ npm run perf                              # 29 headroom checks: draw-call ceilin
 - **Runtime models:** [`public/models/`](public/models/). There are 60 GLBs, 4.27 MiB in total (the budget is 4.5 MiB); [`manifest.json`](public/models/manifest.json) records sizes, triangles and nodes.
 
 ```sh
+# blender = Blender 5.2.5 LTS, the shared install C:/tools/blender/blender-5.2.5-windows-x64/blender.exe
 blender --background --factory-startup --python tools/blender/build_assets.py -- --output public/models
 blender --background --factory-startup --python tools/blender/render_sheet.py -- --models public/models --docs docs
+blender --background --factory-startup --python tools/blender/ui_emblems.py
 ```
 
 The build fails if a node or material the game animates or recolours is missing. The contact sheets in `docs/` are compressed JPEG copies of the renders. At load time the game merges each model's static parts into vertex-coloured meshes, and draws scenery props instanced.

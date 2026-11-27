@@ -1,6 +1,6 @@
 """Build every Tidelock model from code, export GLBs, verify runtime contracts.
 
-Run from the repository root with Blender 4.5:
+Run from the repository root with Blender 5.2.5 LTS (C:/tools/blender/blender-5.2.5-windows-x64/blender.exe):
   blender --background --factory-startup --python tools/blender/build_assets.py -- --output public/models
 
 Options (after --):

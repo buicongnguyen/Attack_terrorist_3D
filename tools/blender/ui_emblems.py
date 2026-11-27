@@ -1,6 +1,6 @@
 """Tidelock chapter emblems: four thick 3D medallions rendered to transparent WebP for the HUD / briefing UI.
 
-Run from the repository root with Blender 4.5:
+Run from the repository root with Blender 5.2.5 LTS (C:/tools/blender/blender-5.2.5-windows-x64/blender.exe):
   blender --background --factory-startup --python tools/blender/ui_emblems.py -- [options] [ids...]
 
 Writes (default --out public/ui, created when missing), 256x256 RGBA WebP, quality 88:
@@ -629,20 +629,29 @@ def stage(objs, fill=.965):
 def grade(sat=1.0, val=1.0, contrast=0.0):
     """Compositor colour grade (Render Layers -> Hue/Sat/Value -> Contrast -> Composite); alpha passes through."""
     s = bpy.context.scene
-    s.use_nodes = True
-    nt = s.node_tree
-    nt.nodes.clear()
+    if bpy.app.version >= (5, 0):
+        # Blender 5.x: the compositor is a node group with a Group Output (no Composite node, no scene.node_tree)
+        nt = bpy.data.node_groups.new('Emblem grade', 'CompositorNodeTree')
+        nt.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+        s.compositing_node_group = nt
+    else:
+        s.use_nodes = True
+        nt = s.node_tree
+        nt.nodes.clear()
     rl = nt.nodes.new('CompositorNodeRLayers')
     hs = nt.nodes.new('CompositorNodeHueSat')
     hs.inputs['Saturation'].default_value = sat
     hs.inputs['Value'].default_value = val
     bc = nt.nodes.new('CompositorNodeBrightContrast')
     bc.inputs['Contrast'].default_value = contrast
-    co = nt.nodes.new('CompositorNodeComposite')
-    co.use_alpha = True
+    if bpy.app.version >= (5, 0):
+        co = nt.nodes.new('NodeGroupOutput')  # the output carries alpha
+    else:
+        co = nt.nodes.new('CompositorNodeComposite')
+        co.use_alpha = True
     nt.links.new(rl.outputs['Image'], hs.inputs['Image'])
     nt.links.new(hs.outputs['Image'], bc.inputs['Image'])
-    nt.links.new(bc.outputs['Image'], co.inputs['Image'])
+    nt.links.new(bc.outputs['Image'], co.inputs[0])
 
 
 def save(name):
